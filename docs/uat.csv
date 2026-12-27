@@ -1,0 +1,9 @@
+test_id,requirement,scenario,expected,automated_test
+TC-01,FR-01,Valid request creation,201 OPEN,test_lifecycle_audit
+TC-02,FR-02,Another customer accesses request,404 and excluded from list,test_customer_isolation
+TC-03,FR-03,Direct OPEN to RESOLVED,409,test_invalid_transition
+TC-04,FR-04,Customer cancels own OPEN request,200 CANCELLED,test_customer_cancel
+TC-05,FR-05,Valid lifecycle audit,Three ordered events,test_lifecycle_audit
+TC-06,FR-06,Resolve without note,422,test_lifecycle_audit
+TC-07,NFR-02,Unknown actor and invalid category,403 and 422,test_validation_and_roles
+TC-08,FR-07,Status filter and terminal state,Filtered results and no invalid audit event,test_filter_and_terminal_state

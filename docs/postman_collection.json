@@ -1,0 +1,165 @@
+{
+  "info": {
+    "name": "Service request demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "request_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Role",
+            "value": "customer"
+          },
+          {
+            "key": "X-Actor",
+            "value": "C001"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/requests",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"category\": \"statement\", \"description\": \"Request a demo statement copy\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created\",()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"request_id\",pm.response.json().request_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start work",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Role",
+            "value": "agent"
+          },
+          {
+            "key": "X-Actor",
+            "value": "A001"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/requests/{{request_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"IN_PROGRESS\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Resolve",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-Role",
+            "value": "agent"
+          },
+          {
+            "key": "X-Actor",
+            "value": "A001"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/requests/{{request_id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"RESOLVED\", \"note\": \"Demo resolution complete\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Read history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Role",
+            "value": "customer"
+          },
+          {
+            "key": "X-Actor",
+            "value": "C001"
+          }
+        ],
+        "url": "{{base_url}}/requests/{{request_id}}"
+      }
+    },
+    {
+      "name": "Reject foreign customer",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Role",
+            "value": "customer"
+          },
+          {
+            "key": "X-Actor",
+            "value": "C002"
+          }
+        ],
+        "url": "{{base_url}}/requests/{{request_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Not found\",()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
